@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Three-Way Conference – MYP Student Form</title>
+<style>
+  :root{--line:#000;--head:#d9d9d9;--label:#f2f2f2;--muted:#555}
+  *{box-sizing:border-box}
+  body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:16px;color:#000;margin:0;background:#fafafa}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px 16px 120px}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 14px}
+  h2{font-size:19px;margin:26px 0 4px}
+  h2 small{font-weight:normal;font-style:italic;color:var(--muted);font-size:15px;margin-left:6px}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+  th{background:var(--head);text-align:center}
+  td.lab{background:var(--label);font-weight:bold;vertical-align:middle;white-space:nowrap}
+  .starter{font-style:italic;display:block;margin:2px 0 4px}
+  .starter+.starter{margin-top:10px}
+  select,input[type=text],input[type=date]{width:100%;font:inherit;padding:6px 8px;border:1px solid #888;border-radius:6px;background:#fff;color:#000}
+  select{cursor:pointer}
+  input.other{margin-top:6px}
+  .field{margin-bottom:8px}
+  .id td{vertical-align:middle}
+  .id label{font-weight:bold;display:block;margin-bottom:4px}
+  .check label{display:inline-flex;align-items:center;gap:6px;margin:6px 18px 6px 0;cursor:pointer}
+  .check input{width:20px;height:20px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:5}
+  .bar button{font:inherit;font-weight:bold;padding:10px 18px;border-radius:8px;border:1px solid #000;background:#000;color:#fff;cursor:pointer}
+  .bar button.ghost{background:#fff;color:#000}
+  #saved{color:var(--muted);font-size:14px;min-width:150px;text-align:center}
+  .scroll{overflow-x:auto}
+  .scroll table{min-width:900px}
+  #out{display:none}
+  @media print{
+    @page{size:A4 landscape;margin:12mm}
+    body{background:#fff;font-size:12pt}
+    .wrap,.bar{display:none!important}
+    #out{display:block}
+  }
+  /* output (print) styles */
+  #out table{font-size:12pt;margin-bottom:6pt;page-break-inside:auto}
+  #out tr{page-break-inside:avoid}
+  #out th,#out td{padding:4pt 5pt}
+  #out h1{font-size:18pt;margin:0 0 4pt}
+  #out h2{font-size:14pt;margin:8pt 0 3pt}
+  #out .ans{font-style:normal}
+  #out .pb{page-break-before:always}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>My Three-Way Conference</h1>
+  <p class="sub">MYP · Choose from each list, or pick <b>Other</b> to type your own answer. Your work saves automatically on this device and browser, so you can come back later and continue.</p>
+
+  <table class="id"><tr>
+    <td><label for="name">Name</label><input type="text" id="name"></td>
+    <td style="width:16%"><label for="grade">Grade</label><select id="grade"></select></td>
+    <td style="width:14%"><label for="class">Class</label><input type="text" id="class"></td>
+    <td style="width:28%"><label for="day">Conference day &amp; time</label><input type="text" id="day"></td>
+  </tr></table>
+
+  <h2>A. Goal Review <small>fill in before the conference, using your Term 1 Conference document and My MYP Reflection Journal</small></h2>
+  <div class="scroll"><table id="goalT"></table></div>
+
+  <h2>Looking back</h2>
+  <div class="scroll"><table id="lookT"></table></div>
+
+  <h2>My evidence <small>choose 2–3 pieces that show change (MYP 4: Community Project work counts too)</small></h2>
+  <div class="scroll"><table id="evT"></table></div>
+
+  <h2>Bring on conference day</h2>
+  <div class="check" id="checkT"></div>
+
+  <h2>On conference day: my script <small>practise saying it out loud</small></h2>
+  <div class="scroll"><table id="scriptT"></table></div>
+
+  <h2>C. Semester 2 Action Plan <small>agree on it with your family; finalise at the beginning of Semester 2</small></h2>
+  <div class="scroll"><table id="planT"></table></div>
+</div>
+
+<div class="bar">
+  <button id="pdfBtn" title="Opens the print window. Choose 'Save as PDF' as the printer.">Download PDF</button>
+  <button id="wordBtn">Download Word</button>
+  <button id="clearBtn" class="ghost">Start again</button>
+  <span id="saved"></span>
+</div>
+
+<div id="out"></div>
+
+<script>
+const LISTS = {"GRADE": ["MYP 1", "MYP 2", "MYP 3", "MYP 4", "MYP 5"], "STANDS": ["Achieved", "Growing", "Not yet"], "KAC": ["Keep", "Adjust", "Change"], "ACGOAL": ["submit all my work on time", "complete my homework every day", "improve my grade in my weakest subject", "reach at least level 5 in all criteria", "check my work before I submit it", "ask questions when I don't understand", "use feedback to improve my work", "take better notes in class", "prepare earlier for tests", "read more books", "improve my writing skills", "improve my Mathematics results"], "ATLGOAL": ["Self-management: manage my time with a planner", "Self-management: organise my notes and materials", "Self-management: focus better during lessons", "Self-management: meet deadlines without reminders", "Social: work well in a group", "Social: listen to and respect others' ideas", "Communication: present with confidence", "Communication: speak up in class discussions", "Research: use reliable sources", "Research: cite my sources correctly", "Thinking: think critically about information", "Thinking: reflect on my learning regularly"], "WBGOAL": ["get enough sleep (8–9 hours)", "limit my screen time", "exercise regularly", "manage my stress before tests", "eat a healthy breakfast", "drink enough water", "talk to someone when I feel worried", "balance study and free time", "make new friends", "be kind and respectful to others", "join a club or extracurricular activity", "take short breaks when studying"], "ACBEFORE": ["often submitted work late", "did not complete my homework", "made many careless mistakes", "did not check my work", "did not use my teacher's feedback", "got low scores in some criteria", "did not ask questions", "did not prepare for tests early", "wrote short answers without detail", "did not understand some topics well"], "ACNOW": ["submit my work on time", "complete my homework regularly", "make fewer careless mistakes", "check my work before submitting", "use feedback to improve my work", "get better scores in the criteria", "ask questions when I am confused", "prepare for tests earlier", "write longer, more detailed answers", "understand the topics better"], "ATLBEFORE": ["forgot my deadlines", "had messy notes and materials", "lost focus easily in class", "waited for reminders to do my tasks", "let others do most of the group work", "did not listen to others' ideas", "was afraid to speak in class", "felt nervous when presenting", "used unreliable sources", "copied information without citing it", "did not reflect on my learning"], "ATLNOW": ["use a planner to track my deadlines", "keep my notes and materials organised", "stay focused for longer in class", "start my tasks without reminders", "share the tasks fairly in my group", "listen to and respect others' ideas", "share my ideas in class", "present with more confidence", "use reliable sources", "cite my sources correctly", "reflect on my learning regularly"], "WBBEFORE": ["slept late on school nights", "spent too much time on my phone or games", "rarely exercised", "felt very stressed before tests", "often skipped breakfast", "did not drink enough water", "kept my worries to myself", "studied without taking breaks", "felt shy to make friends", "did not join any activities"], "WBNOW": ["sleep earlier on school nights", "limit my screen time", "exercise more often", "manage my stress better", "eat breakfast every day", "drink more water", "talk to someone when I feel worried", "take short breaks when studying", "have more friends", "join a club or activity"], "BECAUSE": ["I did it most of the time", "I did it consistently every week", "my scores show improvement", "my teacher's feedback shows my progress", "my parents noticed the change at home", "I am improving but not every time yet", "I need more practice", "I forgot to work on it sometimes", "it was harder than I expected", "I did not have a clear plan"], "ACNEXT": ["submit all my work on time", "complete my homework on the same day", "use a checklist before I submit", "study a little every day before tests", "ask my teacher when I don't understand", "use feedback to revise my work", "take clear notes in every lesson", "practise more in my weakest subject", "attend consultation sessions with my teacher", "read for 20 minutes every day", "make a revision schedule before tests"], "ATLNEXT": ["use my planner every day", "organise my folders every week", "put my phone away while studying", "break big tasks into small deadlines", "take a fair role in group work", "share at least one idea in every lesson", "practise my presentations at home", "use at least 3 reliable sources", "cite my sources in every task", "write a weekly reflection in my journal", "check the task criteria before I start"], "WBNEXT": ["sleep before 10 pm on school nights", "limit my screen time to 2 hours a day", "exercise at least 3 times a week", "use breathing or relaxing strategies before tests", "eat breakfast every morning", "drink 8 glasses of water a day", "talk to someone I trust when I feel worried", "take a 10-minute break every hour of study", "spend time with friends at break time", "join a club or extracurricular activity", "keep a balance between study and rest"], "HELPED": ["My teacher's feedback", "Reminders from my parents", "Help from my parents", "Extra tuition / private lessons", "Consultation with my teacher", "Studying with friends", "Using a planner", "Practising at home", "Asking questions in class", "Online learning videos", "Encouragement from my homeroom teacher", "Getting enough sleep"], "WAY": ["poor time management", "phone and games", "not asking for help", "not understanding the task", "forgetting deadlines", "being tired / not enough sleep", "too many activities", "feeling stressed", "being easily distracted", "not reviewing my lessons at home"], "SUBJECT": ["Language & Literature (English)", "Bahasa Indonesia", "Language Acquisition", "Mathematics", "Sciences", "Individuals & Societies", "PPKn", "Design", "Arts (Visual Arts)", "Arts (Music)", "Physical & Health Education", "Religion", "Service as Action", "Character Building", "Community Project"], "TASK": ["essay", "test / quiz", "project", "presentation", "lab report", "research task", "portfolio", "worksheet", "reflection", "video / poster"], "EVBEFORE": ["did not add detailed information", "used few resources", "did not show the ATL skills", "did not follow the task instructions", "did not use the criteria / rubric", "submitted it late", "made many mistakes", "did not use my teacher's feedback", "did not explain my ideas clearly", "did not organise my work well"], "EVNOW": ["add detailed information", "use more and varied resources", "add the ATL skills", "follow the task instructions", "use the criteria / rubric as a guide", "submit it on time", "check my work for mistakes", "use my teacher's feedback", "explain my ideas clearly", "organise my work well"], "SHOWS": ["I have improved my skills", "I use feedback now", "I add more detail to my work", "I use more resources", "I apply the ATL skills", "I am more organised", "I understand the topic better", "I work more carefully", "I manage my time better", "I am more confident"], "WHO": ["Mum", "Dad", "Mum and Dad", "Homeroom teacher", "Subject teacher", "Counsellor", "Tutor", "Friend", "Brother / sister"]};
+const GOALS=[{k:"AC",label:"Academic"},{k:"ATL",label:"ATL"},{k:"WB",label:"Wellbeing"}];
+const CHECKS=["Goal Review filled in","2–3 pieces of work (Term 1 & Term 2)","Last term goals (Term 1 Conference / Reflection Journal)","Practised my script"];
+const SCRIPT=[["1. Look back","“My goal last term was…”","Read my last term goal from the Goal Review."],
+ ["2. Show the evidence","“Before, I… Now I…”","Put one piece of work from Term 1 next to one from Term 2."],
+ ["3. Say where it stands","“It is Achieved / Growing / Not yet because…”","Explain why."],
+ ["4. Look ahead","“Next, I will…”","Say my next step for Semester 2."]];
+const OTHER="__other__", KEY="twc-myp-student-v1";
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){state={}}
+
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// a dropdown; combo=true adds "Other (type my own)"
+function pick(id,list,combo=true,ph="— choose —"){
+  return `<select data-id="${id}" data-combo="${combo?1:0}"><option value="">${ph}</option>${LISTS[list].map(o=>`<option>${esc(o)}</option>`).join("")}${combo?`<option value="${OTHER}">Other (type my own)…</option>`:""}</select>`+
+    (combo?`<input type="text" class="other" data-other="${id}" placeholder="Type your own answer" style="display:none">`:"");
+}
+const st=(t,html)=>`<span class="starter">${t}</span>${html}`;
+
+document.getElementById("grade").outerHTML=pick("grade","GRADE",false).replace('<select','<select id="grade"');
+
+document.getElementById("goalT").innerHTML=`<tr><th style="width:10%">Goal</th><th>My last term goal</th><th>Work that shows it (Term 1 and Term 2)</th><th style="width:19%">Where it stands</th><th>Next step for Semester 2</th></tr>`+
+ GOALS.map(g=>`<tr><td class="lab">${g.label}</td>
+  <td>${st("“My goal last term was to…”",pick(g.k+".goal",g.k+"GOAL"))}</td>
+  <td>${st("Term 1: “Before, I…”",pick(g.k+".before",g.k+"BEFORE"))}${st("Term 2: “Now I…”",pick(g.k+".now",g.k+"NOW"))}</td>
+  <td>${pick(g.k+".stands","STANDS",false)}${st("because…",pick(g.k+".because","BECAUSE"))}</td>
+  <td>${st("“Next, I will…”",pick(g.k+".next",g.k+"NEXT"))}</td></tr>`).join("");
+
+document.getElementById("lookT").innerHTML=`<tr><td class="lab" style="width:16%">What helped me most</td><td>${st("“… helped me most.”",pick("helped","HELPED"))}</td>
+ <td class="lab" style="width:16%">What got in the way</td><td>${st("“It was hard because of…”",pick("way","WAY"))}</td></tr>`;
+
+document.getElementById("evT").innerHTML=`<tr><th style="width:4%">No</th><th>Piece of work</th><th>Early piece (Term 1)</th><th>Recent piece (Term 2)</th><th>What it shows</th></tr>`+
+ [1,2,3].map(n=>`<tr><td class="lab" style="text-align:center">${n}</td>
+  <td>${st("Subject",pick("ev"+n+".subject","SUBJECT",false))}${st("Task",pick("ev"+n+".task","TASK"))}</td>
+  <td>${st("“Before, I…”",pick("ev"+n+".before","EVBEFORE"))}</td>
+  <td>${st("“Now I…”",pick("ev"+n+".now","EVNOW"))}</td>
+  <td>${st("“This shows…”",pick("ev"+n+".shows","SHOWS"))}</td></tr>`).join("");
+
+document.getElementById("checkT").innerHTML=CHECKS.map((c,i)=>`<label><input type="checkbox" data-id="chk${i}"> ${c}</label>`).join("");
+
+document.getElementById("scriptT").innerHTML=`<tr><th style="width:20%">Step</th><th>I say</th><th>What I do (repeat for each goal)</th></tr>`+
+ SCRIPT.map(s=>`<tr><td class="lab">${s[0]}</td><td><i>${s[1]}</i></td><td>${s[2]}</td></tr>`).join("");
+
+document.getElementById("planT").innerHTML=`<tr><th style="width:10%">Goal</th><th style="width:14%">Where it stands</th><th style="width:14%">Keep, adjust or change</th><th>Action for Semester 2</th><th style="width:18%">Who helps</th><th style="width:14%">Check again on</th></tr>`+
+ GOALS.map(g=>`<tr><td class="lab">${g.label}</td><td>${pick(g.k+".pstands","STANDS",false)}</td><td>${pick(g.k+".kac","KAC",false)}</td>
+  <td>${st("“I will…”",pick(g.k+".action",g.k+"NEXT"))}</td><td>${st("“… will help me by…”",pick(g.k+".who","WHO"))}</td>
+  <td><input type="date" data-id="${g.k}.date"></td></tr>`).join("");
+
+// ---------- save / restore ----------
+const saved=document.getElementById("saved");
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));saved.textContent="✓ Saved "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}catch(e){saved.textContent="Could not save on this browser"}}
+function bind(){
+  document.querySelectorAll("input[type=text][id]").forEach(el=>{el.value=state[el.id]||"";el.addEventListener("input",()=>{state[el.id]=el.value;save()})});
+  document.querySelectorAll("select").forEach(el=>{
+    const id=el.dataset.id||el.id; el.dataset.id=id; const other=document.querySelector(`[data-other="${CSS.escape(id)}"]`);
+    const v=state[id];
+    if(v){ if([...el.options].some(o=>o.value===v)) el.value=v; else if(other){el.value=OTHER;other.value=v;other.style.display="block"} }
+    el.addEventListener("change",()=>{
+      if(el.value===OTHER){other.style.display="block";other.focus();state[id]=other.value}
+      else{if(other)other.style.display="none";state[id]=el.value}
+      save()});
+    if(other) other.addEventListener("input",()=>{state[id]=other.value;save()});
+  });
+  document.querySelectorAll("input[type=checkbox],input[type=date]").forEach(el=>{
+    const id=el.dataset.id; if(el.type==="checkbox") el.checked=!!state[id]; else el.value=state[id]||"";
+    el.addEventListener(el.type==="checkbox"?"change":"input",()=>{state[id]=el.type==="checkbox"?el.checked:el.value;save()});
+  });
+  if(Object.keys(state).length) saved.textContent="✓ Your earlier work is loaded";
+}
+bind();
+
+// ---------- output for PDF / Word ----------
+const val=id=>esc(state[id]||"");
+const line=(starter,id)=>`<i>${starter}</i> ${val(id)}`;
+function fmtDate(d){if(!d)return"";const t=new Date(d+"T00:00");return isNaN(t)?esc(d):t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function buildOut(){
+  const B='style="border:1px solid #000;padding:4pt 5pt;vertical-align:top"', H='style="border:1px solid #000;padding:4pt 5pt;background:#d9d9d9;text-align:center"', LB='style="border:1px solid #000;padding:4pt 5pt;background:#f2f2f2;font-weight:bold;vertical-align:middle"';
+  const T='style="width:100%;border-collapse:collapse;margin-bottom:6pt"';
+  const head=(t,s)=>`<h2 style="font-size:14pt;margin:8pt 0 3pt">${t} <span style="font-size:12pt;font-weight:normal;font-style:italic">${s||""}</span></h2>`;
+  return `<h1 style="font-size:18pt;margin:0 0 4pt">My Three-Way Conference <span style="font-size:12pt;font-weight:normal;font-style:italic">MYP</span></h1>
+  <table ${T}><tr><td ${B}><b>Name:</b> ${val("name")}</td><td ${B}><b>Grade:</b> ${val("grade")}</td><td ${B}><b>Class:</b> ${val("class")}</td><td ${B}><b>Conference day &amp; time:</b> ${val("day")}</td></tr></table>
+  ${head("A. Goal Review","using my Term 1 Conference document and My MYP Reflection Journal")}
+  <table ${T}><tr><th ${H}>Goal</th><th ${H}>My last term goal</th><th ${H}>Work that shows it (Term 1 and Term 2)</th><th ${H}>Where it stands</th><th ${H}>Next step for Semester 2</th></tr>
+  ${GOALS.map(g=>`<tr><td ${LB}>${g.label}</td><td ${B}>${line("“My goal last term was to…”",g.k+".goal")}</td>
+   <td ${B}>${line("Term 1: “Before, I…”",g.k+".before")}<br>${line("Term 2: “Now I…”",g.k+".now")}</td>
+   <td ${B}><b>${val(g.k+".stands")}</b><br>${line("because…",g.k+".because")}</td><td ${B}>${line("“Next, I will…”",g.k+".next")}</td></tr>`).join("")}</table>
+  <table ${T}><tr><td ${LB} width="16%">What helped me most</td><td ${B}>${val("helped")} <i>helped me most.</i></td><td ${LB} width="16%">What got in the way</td><td ${B}>${line("“It was hard because of…”","way")}</td></tr></table>
+  <p style="margin:4pt 0"><b>Bring on conference day:</b> ${CHECKS.map((c,i)=>(state["chk"+i]?"☒ ":"☐ ")+c).join("&nbsp;&nbsp;&nbsp; ")}</p>
+  ${head("My evidence","2–3 pieces that show change").replace("<h2 ",'<h2 class="pb" ')}
+  <table ${T}><tr><th ${H}>No</th><th ${H}>Piece of work</th><th ${H}>Early piece (Term 1)</th><th ${H}>Recent piece (Term 2)</th><th ${H}>What it shows</th></tr>
+  ${[1,2,3].map(n=>`<tr><td ${LB} style="text-align:center">${n}</td><td ${B}><i>Subject:</i> ${val("ev"+n+".subject")}<br><i>Task:</i> ${val("ev"+n+".task")}</td>
+   <td ${B}>${line("“Before, I…”","ev"+n+".before")}</td><td ${B}>${line("“Now I…”","ev"+n+".now")}</td><td ${B}>${line("“This shows…”","ev"+n+".shows")}</td></tr>`).join("")}</table>
+  ${head("On conference day: my script","practise saying it out loud")}
+  <table ${T}><tr><th ${H}>Step</th><th ${H}>I say</th><th ${H}>What I do (repeat for each goal)</th></tr>
+  ${SCRIPT.map(s=>`<tr><td ${LB}>${s[0]}</td><td ${B}><i>${s[1]}</i></td><td ${B}>${s[2]}</td></tr>`).join("")}</table>
+  ${head("C. Semester 2 Action Plan","agreed with my family; finalise at the beginning of Semester 2")}
+  <table ${T}><tr><th ${H}>Goal</th><th ${H}>Where it stands</th><th ${H}>Keep, adjust or change</th><th ${H}>Action for Semester 2</th><th ${H}>Who helps</th><th ${H}>Check again on</th></tr>
+  ${GOALS.map(g=>`<tr><td ${LB}>${g.label}</td><td ${B}>${val(g.k+".pstands")}</td><td ${B}>${val(g.k+".kac")}</td><td ${B}>${line("“I will…”",g.k+".action")}</td><td ${B}>${val(g.k+".who")} <i>will help me.</i></td><td ${B}>${fmtDate(state[g.k+".date"])}</td></tr>`).join("")}</table>`;
+}
+const fileBase=()=>"Three-Way Conference - "+((state.name||"Student").replace(/[^\p{L}\p{N} _.-]/gu,"").trim()||"Student");
+document.getElementById("pdfBtn").onclick=()=>{document.getElementById("out").innerHTML=buildOut();const t=document.title;document.title=fileBase();window.print();document.title=t};
+window.addEventListener("beforeprint",()=>{document.getElementById("out").innerHTML=buildOut()});
+document.getElementById("wordBtn").onclick=()=>{
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(fileBase())}</title>
+  <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
+  <style>@page Section1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt 36pt 36pt 36pt}div.Section1{page:Section1}
+  body,td,th,p{font-family:Calibri,sans-serif;font-size:12pt}h2.pb{page-break-before:always}</style></head>
+  <body><div class="Section1">${buildOut()}</div></body></html>`;
+  const blob=new Blob(["﻿",html],{type:"application/msword"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileBase()+".doc";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+document.getElementById("clearBtn").onclick=()=>{
+  const btn=document.getElementById("clearBtn");
+  if(btn.dataset.sure!=="1"){btn.dataset.sure="1";btn.textContent="Tap again to clear everything";setTimeout(()=>{btn.dataset.sure="";btn.textContent="Start again"},4000);return}
+  state={};try{localStorage.removeItem(KEY)}catch(e){} location.reload();
+};
+</script>
+</body>
+</html>
